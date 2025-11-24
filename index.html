@@ -2,446 +2,486 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SmartLink Elite</title>
-
-    <!-- Telegram WebApp Script -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    
-    <!-- FontAwesome Icons (For Pro Look) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
     <style>
+        /* ------------------------------------------------------------------
+           CSS: Modern, Responsive, Variables for Light/Dark Mode
+           ------------------------------------------------------------------ */
         :root {
-            --primary: #667eea;
-            --secondary: #764ba2;
-            --glass: rgba(255, 255, 255, 0.9);
-            --glass-border: rgba(255, 255, 255, 0.5);
-            --text: #2d3748;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --danger: #ef4444;
+            --success: #10b981;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        [data-theme="dark"] {
+            --bg: #111827;
+            --card-bg: #1f2937;
+            --text: #f9fafb;
+            --text-light: #9ca3af;
+            --border: #374151;
         }
 
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
+        
         body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            min-height: 100vh;
+            font-family: var(--font-family);
+            background-color: var(--bg);
+            color: var(--text);
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
+            min-height: 100vh;
             padding: 20px;
-            overflow: hidden; /* Hide scrollbars for animation */
-            background: #4e54c8;  /* Fallback */
         }
 
-        /* --- ANIMATED BACKGROUND START --- */
-        .background-anim {
-            position: fixed;
-            top: 0;
-            left: 0;
+        /* Container */
+        .container {
+            background-color: var(--card-bg);
             width: 100%;
-            height: 100%;
-            background: linear-gradient(to left, #8f94fb, #4e54c8);
-            z-index: -1;
-        }
-
-        .circles {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            position: relative;
             overflow: hidden;
         }
 
-        .circles li {
-            position: absolute;
-            display: block;
-            list-style: none;
-            width: 20px;
-            height: 20px;
-            background: rgba(255, 255, 255, 0.2);
-            animation: animate 25s linear infinite;
-            bottom: -150px;
-            border-radius: 50%; /* Make them circles */
-        }
-
-        .circles li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
-        .circles li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
-        .circles li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
-        .circles li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
-        .circles li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
-        .circles li:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
-        .circles li:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
-        .circles li:nth-child(8) { left: 50%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 45s; }
-        .circles li:nth-child(9) { left: 20%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 35s; }
-        .circles li:nth-child(10){ left: 85%; width: 150px; height: 150px; animation-delay: 0s; animation-duration: 11s; }
-
-        @keyframes animate {
-            0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
-            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
-        }
-        /* --- ANIMATED BACKGROUND END --- */
-
-        .container {
-            width: 100%;
-            max-width: 400px;
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            padding: 35px 25px;
-            border-radius: 24px;
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .icon-badge {
-            width: 70px;
-            height: 70px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 50%;
+        /* Header */
+        header {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            margin: 0 auto 15px;
-            color: white;
-            font-size: 32px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+        }
+        h1 { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+        
+        .theme-toggle {
+            background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--text);
         }
 
-        h2 {
-            font-weight: 800;
-            color: var(--text);
-            margin-bottom: 5px;
-            letter-spacing: -0.5px;
-        }
-
-        p.subtitle {
-            color: #718096;
-            font-size: 14px;
-            margin-bottom: 30px;
-        }
-
-        /* Input with Icon */
-        .input-wrapper {
-            position: relative;
-            margin-bottom: 20px;
-        }
-
-        .input-wrapper i {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #a0aec0;
-            transition: color 0.3s;
-        }
-
-        input {
+        /* Input Section */
+        .input-group { display: flex; flex-direction: column; gap: 10px; }
+        
+        input[type="text"] {
             width: 100%;
-            padding: 15px 15px 15px 45px; /* Left padding for icon */
-            border-radius: 14px;
-            border: 2px solid #e2e8f0;
-            font-size: 16px;
-            background: #fff;
-            transition: all 0.3s ease;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text);
             outline: none;
         }
+        input[type="text"]:focus { border-color: var(--primary); }
 
-        input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
-        }
-        input:focus + i { color: var(--primary); }
-
-        /* Animated Button */
-        .btn-main {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        .btn {
+            padding: 12px 20px;
             border: none;
-            border-radius: 14px;
-            color: white;
-            font-size: 17px;
+            border-radius: 8px;
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .btn-danger { background-color: var(--danger); font-size: 0.8rem; padding: 6px 12px; }
+        .btn-copy { background-color: var(--success); margin-left: 5px; }
+
+        /* Output Section */
+        #result-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--bg);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: none; /* Hidden by default */
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .short-url-box {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 10px;
-            position: relative;
+            justify-content: space-between;
+            margin-top: 10px;
+            background: var(--card-bg);
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+        .short-url-text {
+            flex: 1;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: var(--primary);
             overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .btn-main:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3);
-        }
+        /* Error Message */
+        .error-msg { color: var(--danger); font-size: 0.9rem; margin-top: 5px; display: none; }
+
+        /* History List */
+        .history-section { margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .history-header h3 { font-size: 1.1rem; }
         
-        /* Pulse Animation for Button */
-        .btn-main::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(255,255,255,0.2);
-            border-radius: 14px;
-            transform: scale(0);
-            animation: pulse 2s infinite;
+        .history-list { list-style: none; max-height: 200px; overflow-y: auto; }
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem;
         }
+        .history-item:last-child { border-bottom: none; }
+        .history-link { color: var(--primary); text-decoration: none; font-weight: bold; margin-right: 10px; }
+        .history-original { color: var(--text-light); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 10px; max-width: 150px; }
 
-        @keyframes pulse {
-            0% { transform: scale(0.95); opacity: 1; }
-            100% { transform: scale(1.5); opacity: 0; }
+        /* Redirect Overlay */
+        #redirect-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg); z-index: 9999;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center;
         }
+        .hidden { display: none !important; }
 
-        .btn-main:disabled {
-            opacity: 0.7;
-            cursor: wait;
-            animation: none;
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background-color: #333; color: white; padding: 10px 20px; border-radius: 20px;
+            font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none;
         }
+        #toast.show { opacity: 1; }
 
-        /* Result Section */
-        #output-container {
-            margin-top: 25px;
-            display: none;
-            animation: slideUp 0.4s ease forwards;
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-
-        .result-box {
-            background: #f7fafc;
-            border: 1px dashed #cbd5e0;
-            border-radius: 12px;
-            padding: 15px;
-            position: relative;
+        
+        @media (max-width: 400px) {
+            .container { padding: 20px; }
+            .history-original { max-width: 80px; }
         }
-
-        .short-link {
-            color: var(--primary);
-            font-weight: 700;
-            word-break: break-all;
-            text-decoration: none;
-            font-size: 16px;
-            display: block;
-            margin-bottom: 15px;
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn-secondary {
-            flex: 1;
-            padding: 12px;
-            border-radius: 10px;
-            border: none;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        .btn-copy { background: #edf2f7; color: #4a5568; }
-        .btn-copy:hover { background: #e2e8f0; transform: translateY(-1px); }
-
-        .btn-open { background: rgba(72, 187, 120, 0.1); color: #2f855a; }
-        .btn-open:hover { background: rgba(72, 187, 120, 0.2); transform: translateY(-1px); }
-
-        .btn-close {
-            background: transparent;
-            color: #a0aec0;
-            margin-top: 25px;
-            border: none;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
-        }
-        .btn-close:hover { color: #718096; text-decoration: underline; }
-
-        /* Toast Notification */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: #2d3748;
-            color: white;
-            padding: 12px 25px;
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 500;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            opacity: 0;
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-            z-index: 100;
-        }
-
-        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-        /* Loader */
-        .spinner {
-            width: 18px;
-            height: 18px;
-            border: 3px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 0.8s ease-in-out infinite;
-            display: none;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
     </style>
 </head>
-
 <body>
 
-    <!-- Animated Background Elements -->
-    <div class="background-anim">
-        <ul class="circles">
-            <li></li><li></li><li></li><li></li><li></li>
-            <li></li><li></li><li></li><li></li><li></li>
-        </ul>
+    <!-- Redirect / Error Overlay -->
+    <div id="redirect-overlay" class="hidden">
+        <h2 id="redirect-msg">Redirecting...</h2>
+        <p id="redirect-sub" style="color: var(--text-light); margin-top:10px;"></p>
     </div>
 
-    <div class="container">
-        <!-- Enhanced Icon -->
-        <div class="icon-badge">
-            <i class="fa-solid fa-link"></i>
+    <!-- Main Application -->
+    <div class="container" id="app-container">
+        <header>
+            <h1>🔗 Shortener</h1>
+            <button class="theme-toggle" id="theme-toggle" title="Toggle Dark Mode">🌙</button>
+        </header>
+
+        <div class="input-group">
+            <input type="text" id="long-url" placeholder="Enter long URL here..." autocomplete="off">
+            <p class="error-msg" id="input-error"></p>
+            <button class="btn" id="shorten-btn">Shorten URL</button>
         </div>
-        
-        <h2>SmartLink Elite</h2>
-        <p class="subtitle">Create tiny links in seconds</p>
 
-        <div class="input-wrapper">
-            <input id="urlInput" type="text" placeholder="Paste your long URL here...">
-            <i class="fa-solid fa-globe"></i> <!-- Input Icon -->
-        </div>
-
-        <button class="btn-main" id="shortenBtn" onclick="shortenURL()">
-            <span class="btn-text"><i class="fa-solid fa-wand-magic-sparkles"></i> Shorten URL</span>
-            <div class="spinner" id="btnLoader"></div>
-        </button>
-
-        <!-- Result Area -->
-        <div id="output-container">
-            <div class="result-box">
-                <a href="#" id="resultLink" class="short-link" target="_blank">...</a>
-                
-                <div class="action-buttons">
-                    <button class="btn-secondary btn-copy" onclick="copyToClipboard()">
-                        <i class="fa-regular fa-copy"></i> Copy
-                    </button>
-                    <button class="btn-secondary btn-open" onclick="openLink()">
-                        <i class="fa-solid fa-external-link-alt"></i> Open
-                    </button>
-                </div>
+        <div id="result-container">
+            <p style="font-size: 0.9rem; color: var(--text-light);">Success! Here is your short URL:</p>
+            <div class="short-url-box">
+                <span class="short-url-text" id="short-url-output"></span>
+                <button class="btn btn-copy" id="copy-btn">Copy</button>
             </div>
         </div>
 
-        <button class="btn-close" onclick="Telegram.WebApp.close()">Close App</button>
+        <div class="history-section" id="history-section">
+            <div class="history-header">
+                <h3>Recent Links</h3>
+                <button class="btn-danger" id="clear-all-btn" style="background: none; color: var(--danger); border: 1px solid var(--danger);">Clear All</button>
+            </div>
+            <ul class="history-list" id="history-list">
+                <!-- Items injected via JS -->
+            </ul>
+            <p id="no-history" style="text-align: center; color: var(--text-light); font-size: 0.9rem; margin-top: 10px;">No links created yet.</p>
+        </div>
     </div>
 
-    <!-- Custom Toast -->
-    <div id="toast" class="toast">
-        <i class="fa-solid fa-check-circle" style="color:#48bb78"></i>
-        <span id="toastMsg">Copied!</span>
-    </div>
+    <div id="toast">Copied to clipboard!</div>
 
-<script>
-    // Initialize Telegram WebApp
-    const tg = window.Telegram.WebApp;
-    tg.expand(); 
+    <script>
+        /* ------------------------------------------------------------------
+           LOGIC: Single Page Application
+           ------------------------------------------------------------------ */
 
-    // Set header color to match background
-    tg.setHeaderColor('#667eea'); 
-    tg.setBackgroundColor('#667eea');
-
-    function shortenURL() {
-        const longURL = document.getElementById("urlInput").value.trim();
-        const btn = document.getElementById("shortenBtn");
-        const btnText = document.querySelector(".btn-text");
-        const loader = document.getElementById("btnLoader");
-        const outputContainer = document.getElementById("output-container");
-        const resultLink = document.getElementById("resultLink");
-
-        if (!longURL) {
-            showToast("Please paste a URL first!", "error");
-            return;
+        // --- 1. Configuration & Utilities ---
+        
+        // Storage Key
+        const STORAGE_KEY = "shortener_links";
+        // Allowed characters (no 0, O, 1, l)
+        const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        
+        // Helper: Get Database
+        function getDB() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+            } catch (e) {
+                return {};
+            }
         }
 
-        // Loading State
-        btn.disabled = true;
-        btnText.style.display = "none";
-        loader.style.display = "block";
-        outputContainer.style.display = "none";
+        // Helper: Save Database
+        function saveDB(db) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (e) {
+                alert("Storage full! Cannot save new link.");
+            }
+        }
 
-        // API Call
-        fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(longURL)}`)
-            .then(response => response.text())
-            .then(shortUrl => {
-                if(shortUrl === "Error") throw new Error("Invalid URL");
+        // Helper: Random String Generator (4-6 chars)
+        function generateCode(length) {
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += CHARS.charAt(Math.floor(Math.random() * CHARS.length));
+            }
+            return result;
+        }
 
-                resultLink.href = shortUrl;
-                resultLink.innerText = shortUrl;
+        // Helper: Show Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // --- 2. Redirect Logic (Runs Immediately) ---
+
+        function handleRedirect() {
+            const hash = window.location.hash.substring(1); // Remove '#'
+            
+            if (hash && hash.length > 0) {
+                // Hide App, Show Overlay
+                document.getElementById('app-container').classList.add('hidden');
+                const overlay = document.getElementById('redirect-overlay');
+                overlay.classList.remove('hidden');
                 
-                outputContainer.style.display = "block";
-                showToast("Link Ready!");
-            })
-            .catch(() => {
-                showToast("Connection Failed", "error");
-            })
-            .finally(() => {
-                btn.disabled = false;
-                btnText.style.display = "block";
-                loader.style.display = "none";
-            });
-    }
+                const db = getDB();
+                const targetUrl = db[hash];
 
-    function copyToClipboard() {
-        const shortUrl = document.getElementById("resultLink").innerText;
-        navigator.clipboard.writeText(shortUrl).then(() => {
-            showToast("Link Copied!");
-        }).catch(() => {
-            showToast("Copy Failed", "error");
+                if (targetUrl) {
+                    // Found! Redirect
+                    document.getElementById('redirect-msg').textContent = "Redirecting...";
+                    // Use replace to avoid back-button loop
+                    window.location.replace(targetUrl); 
+                } else {
+                    // Not Found
+                    document.getElementById('redirect-msg').textContent = "Invalid or expired short URL.";
+                    document.getElementById('redirect-msg').style.color = "var(--danger)";
+                    document.getElementById('redirect-sub').textContent = "Returning to homepage in 2 seconds...";
+                    
+                    setTimeout(() => {
+                        // Remove hash without reload
+                        history.pushState("", document.title, window.location.pathname + window.location.search);
+                        // Show App
+                        overlay.classList.add('hidden');
+                        document.getElementById('app-container').classList.remove('hidden');
+                    }, 2000);
+                }
+                return true; // Handled redirect mode
+            }
+            return false; // Normal mode
+        }
+
+        // Check redirect on load
+        if (!handleRedirect()) {
+            // If not redirecting, initialize UI
+            renderHistory();
+        }
+
+        // --- 3. URL Shortening Logic ---
+
+        const inputEl = document.getElementById('long-url');
+        const shortenBtn = document.getElementById('shorten-btn');
+        const errorEl = document.getElementById('input-error');
+        const resultContainer = document.getElementById('result-container');
+        const outputEl = document.getElementById('short-url-output');
+        const copyBtn = document.getElementById('copy-btn');
+
+        shortenBtn.addEventListener('click', () => {
+            let url = inputEl.value.trim();
+            errorEl.style.display = 'none';
+            resultContainer.style.display = 'none';
+
+            // 3.1 Basic Validation
+            if (!url) {
+                showError("Please enter a URL.");
+                return;
+            }
+
+            // 3.2 Safety Validation (Block dangerous protocols)
+            if (/^(javascript:|data:|file:)/i.test(url)) {
+                showError("Invalid URL type provided.");
+                return;
+            }
+
+            // 3.3 Protocol Prepend
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            // 3.4 Regex Validation
+            try {
+                new URL(url);
+            } catch (_) {
+                showError("Invalid URL format.");
+                return;
+            }
+
+            const db = getDB();
+            let code = null;
+
+            // 3.5 Deduplication (Check if URL exists)
+            for (const key in db) {
+                if (db[key] === url) {
+                    code = key;
+                    break;
+                }
+            }
+
+            // 3.6 Generate New Code if needed
+            if (!code) {
+                let attempts = 0;
+                do {
+                    // Random length 4 to 6
+                    const len = Math.floor(Math.random() * 3) + 4; 
+                    code = generateCode(len);
+                    attempts++;
+                    // Safety break
+                    if (attempts > 100) {
+                        showError("Could not generate code. Try again.");
+                        return;
+                    }
+                } while (db[code]); // Ensure uniqueness
+
+                // Save
+                db[code] = url;
+                saveDB(db);
+            }
+
+            // 3.7 Output
+            const shortUrl = `${window.location.origin}${window.location.pathname}#${code}`;
+            outputEl.textContent = shortUrl;
+            resultContainer.style.display = 'block';
+            
+            // Render history
+            renderHistory();
         });
-    }
 
-    function openLink() {
-        const shortUrl = document.getElementById("resultLink").innerText;
-        window.open(shortUrl, '_blank');
-    }
+        function showError(msg) {
+            errorEl.textContent = msg;
+            errorEl.style.display = 'block';
+        }
 
-    function showToast(message, type = "success") {
-        const toast = document.getElementById("toast");
-        const toastMsg = document.getElementById("toastMsg");
+        // --- 4. Copy Functionality ---
+
+        copyBtn.addEventListener('click', () => {
+            const text = outputEl.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Copied!");
+            }).catch(() => {
+                showToast("Failed to copy");
+            });
+        });
+
+        // --- 5. History & Management ---
+
+        function renderHistory() {
+            const db = getDB();
+            const listEl = document.getElementById('history-list');
+            const noHistoryEl = document.getElementById('no-history');
+            
+            listEl.innerHTML = '';
+            const keys = Object.keys(db).reverse(); // Show newest first (simple approximation)
+
+            if (keys.length === 0) {
+                noHistoryEl.style.display = 'block';
+            } else {
+                noHistoryEl.style.display = 'none';
+                keys.forEach(key => {
+                    const url = db[key];
+                    const shortLink = `${window.location.origin}${window.location.pathname}#${key}`;
+                    
+                    const li = document.createElement('li');
+                    li.className = 'history-item';
+                    li.innerHTML = `
+                        <div style="display:flex; align-items:center; overflow:hidden; width:100%;">
+                            <a href="${shortLink}" target="_blank" class="history-link">#${key}</a>
+                            <span class="history-original" title="${url}">${url}</span>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteLink('${key}')">×</button>
+                    `;
+                    listEl.appendChild(li);
+                });
+            }
+        }
+
+        window.deleteLink = function(code) {
+            if(confirm('Delete this link?')) {
+                const db = getDB();
+                delete db[code];
+                saveDB(db);
+                renderHistory();
+            }
+        };
+
+        document.getElementById('clear-all-btn').addEventListener('click', () => {
+            if (Object.keys(getDB()).length === 0) return;
+            if (confirm('Clear all history? This invalidates all generated links.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderHistory();
+            }
+        });
+
+        // --- 6. Theme Toggle ---
+
+        const themeBtn = document.getElementById('theme-toggle');
         
-        toastMsg.innerText = message;
-        toast.classList.add("show");
-        
-        setTimeout(() => {
-            toast.classList.remove("show");
-        }, 3000);
-    }
-</script>
+        // Check system preference or previous setting
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeBtn.textContent = '☀️';
+        }
 
+        themeBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            if (current === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                themeBtn.textContent = '🌙';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeBtn.textContent = '☀️';
+            }
+        });
+
+        // --- 7. Mobile/UX improvements ---
+        // Auto select input content on click
+        inputEl.addEventListener('focus', function() { this.select(); });
+
+    </script>
 </body>
 </html>
